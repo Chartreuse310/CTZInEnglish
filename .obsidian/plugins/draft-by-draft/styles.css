@@ -288,5 +288,10 @@
   font-size:14px;font-variant-numeric:tabular-nums}
 .dbd .dbd-coverage .dbd-track {min-width:40px}
 
-.dbd .dbd-group.dbd-jump {background:color-mix(in srgb,var(--fern) 7%,transparent);border-radius:6px}
+.dbd .dbd-group.dbd-jump,
+.dbd .dbd-side .dbd-group.dbd-jump:first-of-type {
+  padding:14px clamp(12px, 3%, 18px);
+  background:color-mix(in srgb,var(--fern) 7%,transparent);
+  border-radius:8px;
+}
 .dbd .dbd-final .dbd-jump {background:#fff8e91a;border-radius:5px;box-shadow:0 0 0 5px #fff8e91a}
