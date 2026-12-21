@@ -1,0 +1,55 @@
+---
+title: CTZInEnglish
+aliases: []
+description: Ten English diary entries from first draft to publication, with a working Obsidian vault.
+topics: ["[[Writing]]", "[[Obsidian]]"]
+created: 2026-12-21
+updated: 2026-12-21
+---
+
+# CTZInEnglish
+
+I keep three versions of each English diary entry so I can go back and ask two questions. What did the AI change? What did I decide to keep?
+
+[Read the first entry](entries/2026-12-19-me-in-english.md) · [Download the vault](https://github.com/Chartreuse310/CTZInEnglish/archive/refs/heads/main.zip) · [Get the template](templates/diary.md)
+
+## A two-minute walkthrough
+
+Start with [Staring at the Sun](entries/2026-12-19-staring-at-the-sun.md). Look for the phrase *insight into*. Compare the preposition in my first draft with the suggestion, then see what I saved for later.
+
+Next, open [Why me?](entries/2026-12-20-why-me.md). Read the first sentence of **Suggested** and **Published**. A single word disappears. Which version would you choose?
+
+| Section | What I keep |
+| --- | --- |
+| Original | My independent first attempt, including mistakes and Chinese placeholders. |
+| Suggested | The first complete AI revision, before any follow-up discussion. |
+| Published | The version I posted on X. It can include later feedback and my own edits. |
+| What I learnt | A few expressions I want to try in a future draft. |
+
+## Read all ten entries
+
+| Written | Entry | Topics |
+| --- | --- | --- |
+| 2026-12-19 | [An English version of me](entries/2026-12-19-me-in-english.md) | Writing · Design |
+| 2026-12-19 | [How many edge cases?](entries/2026-12-19-edge-cases.md) | Reading · AI agents |
+| 2026-12-19 | [Who picks the next song?](entries/2026-12-19-playlist.md) | Self-exploration |
+| 2026-12-19 | [The beginnings of things](entries/2026-12-19-beginnings.md) | UI design · Creative practice |
+| 2026-12-19 | [Why I chose architecture](entries/2026-12-19-architecture.md) | Architecture · Creative practice |
+| 2026-12-19 | [Waterful](entries/2026-12-19-waterful.md) | Self-exploration · Writing |
+| 2026-12-19 | [Staring at the Sun](entries/2026-12-19-staring-at-the-sun.md) | Reading · PKM · Self-exploration |
+| 2026-12-19 | [Giving up on taunotes again](entries/2026-12-19-trying-taunotes.md) | PKM · Self-exploration · Software |
+| 2026-12-20 | [The perfectionist in me will have to wait](entries/2026-12-20-perfectionist-in-me.md) | PhD · Software · Self-exploration |
+| 2026-12-20 | [Why me?](entries/2026-12-20-why-me.md) | Self-exploration · Fairness · Memory |
+
+## Try it in Obsidian
+
+1. Unzip the download. In Obsidian 1.6 or later, choose **Open folder as vault** and select the folder containing this README and the hidden `.obsidian` directory.
+2. You can read every entry in Restricted Mode. For the interactive view, inspect the bundled [Draft by Draft 0.8.7](.obsidian/plugins/draft-by-draft/) code first. If you trust it, enable community plugins and switch on **Draft by Draft** under **Settings → Community plugins**. [Fern & Paper 1.0.2](.obsidian/themes/Fern%20%26%20Paper/) is the included theme.
+3. Run **Draft by Draft: Open writing review** from the command palette. In **Garden**, pick a topic and open a card. Expand **Suggested → Published** to see my choices. Use **Adjust** only if a sentence match or label looks wrong.
+4. Explore **Vocabulary** for words in the original drafts and **Writing habits** for daily totals and revision types. These ten entries cover just two days. Automatic matches and labels can be wrong. This copy omits my private review annotations, so the plugin computes them afresh.
+
+## Start your own journal
+
+Keep a separate, local copy for personal writing. Move the example notes out of `entries/` to start with clean statistics. Run **Draft by Draft: New entry** or copy [the template](templates/diary.md) into `entries/`. Write independently first. Paste the first complete suggestion into **Suggested** and leave **Published** empty until you publish. Add one expression per bullet under **What I learnt**. After your next entry, check **Vocabulary → Phrase reuse**.
+
+**Privacy:** The eye icon previews published text from notes with `garden: true`. This setting only controls the local preview. Anyone with access to a Git repository can read every committed draft, even when `garden: false`. The plugin does not post to X or send drafts to an AI service.

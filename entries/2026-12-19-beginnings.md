@@ -1,0 +1,49 @@
+---
+title: "The beginnings of things"
+aliases: []
+description: "English diary · The beginnings of things"
+topics: ["[[UI design]]", "[[Creative practice]]"]
+created: "2026-12-19T17:03"
+updated: "2026-12-21"
+written: "2026-12-19T17:03"
+language: "en-GB"
+garden: true
+published_at: "2026-12-19T17:10+08:00"
+---
+
+## Original
+
+I really like [https://vibedesign.tips/](https://vibedesign.tips/) this kind of things. The sharing of experiences, digging into the details of each interface makes me feel comfortable. In one moment, I just feel like I want to do similar thing like it - and luckily I have learnt interaction design and have some experiences in using AI. But suddenly I realised that what I really want to design is not plain 2D works. I want to know more about the world outside the screen, I want to do something creative but not something really in details. I like the beginning part.
+
+## Suggested
+
+I really like things like https://vibedesign.tips/. There's something oddly satisfying about people sharing their experiences and digging into the details of each interface.
+
+For a moment, I thought, “I want to do something like this too!” And luckily, I've studied interaction design and have some experience with AI.
+
+But then it suddenly occurred to me that what I really want to design goes beyond 2D interfaces.
+
+I want to explore the world beyond the screen. I want to do something creative without getting too caught up in the details.
+
+I think I like the beginnings of things.
+
+## Published
+
+I really like things like vibedesign.tips. There's something oddly satisfying about people sharing their experiences and digging into the details of each interface.
+
+For a moment, I thought, “I want to do something like this too!”
+
+And luckily, I've studied interaction design and have some experience with AI.
+
+But then it suddenly occurred to me that what I really want to design goes beyond 2D interfaces.
+
+I want to explore the world beyond the screen. I want to do something creative without getting too caught up in the details.
+
+I think I like the beginnings of things.
+
+BTW, it's funny how much I enjoy watching people obsess over the details, yet how little I want to do it myself. 🤣
+
+## What I learnt
+
+- for a moment
+- get too caught up in the details
