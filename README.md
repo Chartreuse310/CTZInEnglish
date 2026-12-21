@@ -1,12 +1,3 @@
----
-title: CTZInEnglish
-aliases: []
-description: Ten English diary entries from first draft to publication, with a working Obsidian vault.
-topics: ["[[Writing]]", "[[Obsidian]]"]
-created: 2026-12-21
-updated: 2026-12-21
----
-
 # CTZInEnglish
 
 I keep three versions of each English diary entry so I can go back and ask two questions. What did the AI change? What did I decide to keep?
