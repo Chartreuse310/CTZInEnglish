@@ -4,6 +4,8 @@ I keep three versions of each English diary entry so I can go back and ask two q
 
 [Read the first entry](entries/2026-12-19-me-in-english.md) · [Download the vault](https://github.com/Chartreuse310/CTZInEnglish/archive/refs/heads/main.zip) · [Get the template](templates/diary.md)
 
+![Draft by Draft in Obsidian showing ten CTZInEnglish diary entries as cards with topic filters](docs/garden.png)
+
 ## A two-minute walkthrough
 
 Start with [Staring at the Sun](entries/2026-12-19-staring-at-the-sun.md). Look for the phrase *insight into*. Compare the preposition in my first draft with the suggestion, then see what I saved for later.
