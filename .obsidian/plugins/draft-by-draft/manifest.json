@@ -1,7 +1,7 @@
 {
   "id": "draft-by-draft",
   "name": "Draft by Draft",
-  "version": "0.8.8",
+  "version": "0.8.9",
   "minAppVersion": "1.6.0",
   "description": "Browse journal cards, compare drafts in context, and explore original vocabulary and writing habits offline.",
   "author": "Z",

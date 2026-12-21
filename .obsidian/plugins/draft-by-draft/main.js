@@ -1,5 +1,5 @@
 const {Plugin, setIcon, ItemView, Notice, PluginSettingTab, Setting, parseYaml, getFrontMatterInfo, normalizePath} = require('obsidian')
-const {cloudWords, breakdown, labelsFor, matchWith, matchTargets, compare, taxonomy, sentences, regroup, saveReview, defaults, pairs, displayVersion, revisionPlan, parseEntry, stats, diff, plain, reading, habits, vocabulary} = (()=>{const module={};
+const {sharedPair,cloudWords, breakdown, labelsFor, matchWith, matchTargets, compare, taxonomy, sentences, regroup, saveReview, defaults, pairs, displayVersion, revisionPlan, parseEntry, stats, diff, plain, reading, habits, vocabulary} = (()=>{const module={};
 const defaults = {
   folder: 'entries',
   original: 'Original', suggested: 'Suggested', published: 'Published', notes: 'What I learnt'
@@ -272,6 +272,36 @@ function regroup(lines,rows,index,action) {
   }
   return rebuild(lines,next)
 }
+// Share boundaries only. A different sentence, stale record or conflicting
+// manual alignment keeps the two comparisons independent.
+function sharedPair(e,pair) {
+  if(pair[0]!=='original'||!e.suggested||!e.published) return null
+  const other=pair[1]==='suggested'?pairs[2]:pairs[0]
+  const lines=sentences(e,pair)
+  if(JSON.stringify(lines[1])!==JSON.stringify(sentences(e,other)[1])) return null
+  const data=e.review?.data??{}
+  let shape
+  for(const p of [pair,other]){
+    const saved=data[p.join('-')]
+    if(!saved) continue
+    if(saved.signature!==signature(lines)) return null
+    try {rebuild(lines,saved.groups)} catch {return null}
+    const next=JSON.stringify(saved.groups.map(r=>[r.m,r.n]))
+    if(shape && shape!==next) return null
+    shape=next
+  }
+  return other
+}
+
+// Only an unchanged span can keep the companion comparison's own labels.
+function spans(rows,fn) {
+  let i=0,j=0
+  return rows.map(row=>{
+    const key=[i,j,row.m,row.n].join('/')
+    i+=row.m;j+=row.n
+    return fn(row,key)
+  })
+}
 function saveReview(body,e,pair,rows,config=defaults) {
   const current=parseEntry(e.path,{written:e.written,language:e.language},body,config)
   const key=pair.join('-'), {data,at,error}=current?.review??reviewData(body)
@@ -281,6 +311,17 @@ function saveReview(body,e,pair,rows,config=defaults) {
     throw Error('This draft changed. Refresh before saving.')
   const lines=sentences(e,pair)
   rebuild(lines,rows)
+  const other=sharedPair(e,pair)
+  if(other){
+    const sibling=other.join('-')
+    if(current[other[1]]!==e[other[1]] ||
+       JSON.stringify(data[sibling])!==JSON.stringify(e.review?.data[sibling]))
+      throw Error('The linked comparison changed. Refresh before saving.')
+    if(data[sibling]){
+      const tags=new Map(spans(data[sibling].groups,(r,id)=>[id,r.tags]))
+      data[sibling].groups=spans(rows,({m,n},id)=>({m,n,tags:tags.get(id)}))
+    }
+  }
   data[key]={signature:signature(lines),groups:rows.map(({m,n,tags})=>({m,n,tags}))}
   return writeReview(body,{data,at})
 }
@@ -443,6 +484,11 @@ function resolveRows(e,a,b,k) {
     }
     ;(e.stale??=new Set()).add(k)
   }
+  if(!saved && a==='original'){
+    const other=sharedPair(e,[a,b])
+    const source=other && e.review?.data[other.join('-')]
+    if(source) return rebuild(sentences(e,[a,b]),source.groups.map(({m,n})=>({m,n})))
+  }
   return align(e[a],e[b],e.language)
 }
 
@@ -600,7 +646,7 @@ function vocabulary(entries) {
   return {total,daily,words:[...index.values()].sort((a,b)=>b.count-a.count||a.word.localeCompare(b.word)),
     phrases:[...phrases.values()]}
 }
-module.exports={cloudWords,matchTargets,importInferences,importFeedback,labelsFor,breakdown,matchWith,matchOptions,taxonomy,guess,regroup,sentences,saveReview,defaults,pairs,displayVersion,revisionPlan,parseEntry,align,diff,stats,compare,plain,reading,habits,vocabulary}
+module.exports={sharedPair,cloudWords,matchTargets,importInferences,importFeedback,labelsFor,breakdown,matchWith,matchOptions,taxonomy,guess,regroup,sentences,saveReview,defaults,pairs,displayVersion,revisionPlan,parseEntry,align,diff,stats,compare,plain,reading,habits,vocabulary}
 
 return module.exports})()
 const gardenHtml = (()=>{const module={};
@@ -1360,6 +1406,9 @@ class Adjustment {
     if(dirty) {
       const stale=this.entry.stale?.has(this.pair.join('-'))
       if(stale) el(root,'p','dbd-muted','Saving replaces the previous labels and matches for this comparison.')
+      const linked=sharedPair(this.entry,this.pair)
+      if(linked && JSON.stringify(this.rows.map(r=>[r.m,r.n]))!==JSON.stringify(this.initial.map(r=>[r.m,r.n])))
+        el(root,'p','dbd-muted','Sentence matches also apply to '+label(linked)+'. Labels stay separate.')
       const foot=el(root,'div','dbd-badges dbd-actions')
       button(foot,'Undo',()=>{
         const [rows,index]=this.history.pop()
