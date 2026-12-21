@@ -287,3 +287,6 @@
 .dbd .dbd-coverage {display:flex;align-items:center;flex-wrap:wrap;gap:12px;margin:12px 0 18px;
   font-size:14px;font-variant-numeric:tabular-nums}
 .dbd .dbd-coverage .dbd-track {min-width:40px}
+
+.dbd .dbd-group.dbd-jump {background:color-mix(in srgb,var(--fern) 7%,transparent);border-radius:6px}
+.dbd .dbd-final .dbd-jump {background:#fff8e91a;border-radius:5px;box-shadow:0 0 0 5px #fff8e91a}

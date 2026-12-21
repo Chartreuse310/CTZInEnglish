@@ -37,9 +37,9 @@ Next, open [Why me?](entries/2026-12-20-why-me.md). Read the first sentence of *
 ## Try it in Obsidian
 
 1. Unzip the download. In Obsidian 1.6 or later, choose **Open folder as vault** and select the folder containing this README and the hidden `.obsidian` directory.
-2. You can read every entry in Restricted Mode. For the interactive view, inspect the bundled [Draft by Draft 0.8.10](.obsidian/plugins/draft-by-draft/) code first. If you trust it, enable community plugins and switch on **Draft by Draft** under **Settings → Community plugins**. [Fern & Paper 1.0.2](.obsidian/themes/Fern%20%26%20Paper/) is the included theme.
+2. You can read every entry in Restricted Mode. For the interactive view, inspect the bundled [Draft by Draft 0.8.11](.obsidian/plugins/draft-by-draft/) code first. If you trust it, enable community plugins and switch on **Draft by Draft** under **Settings → Community plugins**. [Fern & Paper 1.0.2](.obsidian/themes/Fern%20%26%20Paper/) is the included theme.
 3. Run **Draft by Draft: Open writing review** from the command palette. In **Garden**, pick a topic and open a card. Expand **Suggested → Published** to see my choices. Adjust a match against Original once. The other comparison can reuse it wherever Suggested and Published correspond one to one and the previous grouping agrees. Labels stay separate. Use **Adjust** only if a sentence match or label looks wrong.
-4. Explore **Vocabulary** for words in the original drafts and **Writing habits** for daily totals and revision types. These ten entries cover just two days. Automatic matches and labels can be wrong. The Revision annotations blocks preserve sentence matches and review notes. You can leave them untouched.
+4. Explore **Vocabulary** for words in the original drafts and **Writing habits** for daily totals and revision types. Select an example title to jump to the matching passage. These ten entries cover just two days. Automatic matches and labels can be wrong. The Revision annotations blocks preserve sentence matches and review notes. You can leave them untouched.
 
 ## Start your own journal
 

@@ -1,5 +1,5 @@
 const {Plugin, setIcon, ItemView, Notice, PluginSettingTab, Setting, parseYaml, getFrontMatterInfo, normalizePath} = require('obsidian')
-const {linkedEdit,cloudWords, breakdown, labelsFor, matchWith, matchTargets, compare, taxonomy, sentences, regroup, saveReview, defaults, pairs, displayVersion, revisionPlan, parseEntry, stats, diff, plain, reading, habits, vocabulary} = (()=>{const module={};
+const {revisionParagraph,linkedEdit,cloudWords, breakdown, labelsFor, matchWith, matchTargets, compare, taxonomy, sentences, regroup, saveReview, defaults, pairs, displayVersion, revisionPlan, parseEntry, stats, diff, plain, reading, habits, vocabulary} = (()=>{const module={};
 const defaults = {
   folder: 'entries',
   original: 'Original', suggested: 'Suggested', published: 'Published', notes: 'What I learnt'
@@ -595,6 +595,28 @@ function displayVersion(e) {
 }
 
 // The reading copy is independent of the comparisons a reader opens.
+// Map the first sentence of a statistics group into the displayed draft.
+// For deletions, use the preceding sentence (or the first at the start).
+function revisionParagraph(e,pair,row) {
+  const rows=compare(e,pair)
+  const at=rows.indexOf(row)
+  if(at<0) return -1
+  let index=rows.slice(0,at).reduce((n,r)=>n+r.n,0)
+  if(!row.n) index=Math.max(0,index-1)
+  const version=displayVersion(e)
+  if(pair[1]!==version){
+    let source=0,target=0
+    for(const r of compare(e,pairs[1])){
+      if(index<source+r.m){
+        index=Math.max(0,target+Math.min(index-source,r.n-1))
+        break
+      }
+      source+=r.m;target+=r.n
+    }
+  }
+  return paragraphs(e[version],e.language).flatMap((lines,i)=>lines.map(()=>i))[index]??-1
+}
+
 function revisionPlan(e) {
   const groups=[]
   pairs.forEach((pair,index)=>{
@@ -729,7 +751,7 @@ function vocabulary(entries) {
   return {total,daily,words:[...index.values()].sort((a,b)=>b.count-a.count||a.word.localeCompare(b.word)),
     phrases:[...phrases.values()]}
 }
-module.exports={linkedEdit,sharedPair,cloudWords,matchTargets,importInferences,importFeedback,labelsFor,breakdown,matchWith,matchOptions,taxonomy,guess,regroup,sentences,saveReview,defaults,pairs,displayVersion,revisionPlan,parseEntry,align,diff,stats,compare,plain,reading,habits,vocabulary}
+module.exports={revisionParagraph,linkedEdit,sharedPair,cloudWords,matchTargets,importInferences,importFeedback,labelsFor,breakdown,matchWith,matchOptions,taxonomy,guess,regroup,sentences,saveReview,defaults,pairs,displayVersion,revisionPlan,parseEntry,align,diff,stats,compare,plain,reading,habits,vocabulary}
 
 return module.exports})()
 const gardenHtml = (()=>{const module={};
@@ -864,15 +886,36 @@ class Journal extends ItemView {
     this.current=null
     this.render(0)
   }
-  openEntry(e,mode) {
+  openEntry(e,mode,row) {
     // Keep the actual view so open word lists, pagination, and keyboard focus survive a round-trip.
     this.returnView={node:this.contentEl.firstElementChild,scroll:this.contentEl.scrollTop,
       entries:this.entries,focus:this.contentEl.ownerDocument.activeElement}
     this.current=e.path
     this.mode=mode ?? (e.published ? (e.suggested ? 1 : 2) : e.suggested ? 0 : -1)
     this.onlyChanges=false
+    this.jumpRow=row
     this.render(0)
-    this.contentEl.querySelector('.dbd-nav button')?.focus({preventScroll:true})
+    this.jumpRow=null
+    const root=this.contentEl
+    const group=root.querySelector('.dbd-jump')
+    if(!group) return root.querySelector('.dbd-nav button')?.focus({preventScroll:true})
+    group.closest('details').open=true
+    group.tabIndex=-1
+    group.focus({preventScroll:true})
+    const side=group.closest('.dbd-side')
+    const pane=side||root
+    pane.scrollTop+=group.getBoundingClientRect().top-pane.getBoundingClientRect().top-
+      (side?.querySelector('.dbd-side-head')?.offsetHeight||0)-12
+    if(side){
+      const card=root.querySelector('.dbd-final')
+      const index=revisionParagraph(e,pairs[mode],row)
+      const paragraph=card.querySelectorAll('.dbd-prose')[index]
+      if(paragraph){
+        paragraph.addClass('dbd-jump')
+        card.scrollTop+=paragraph.getBoundingClientRect().top-card.getBoundingClientRect().top-
+          Math.max(16,(card.clientHeight-paragraph.offsetHeight)/2)
+      }
+    }
   }
   render(scroll=this.contentEl.scrollTop) {
     const root=this.contentEl
@@ -1001,6 +1044,7 @@ class Journal extends ItemView {
         },'dbd-link')
       }
     }
+    const numbers=new Map((n?compare(e,pair):[]).map((r,i)=>[r,i+1]))
     let seen=0
     for(const block of blocks) {
       if(!this.onlyChanges||!n) el(page,'p','dbd-prose',block.text)
@@ -1009,7 +1053,8 @@ class Journal extends ItemView {
       edits.ontoggle=syncLabel
       edits.open=this.onlyChanges||!seen
       el(edits,'summary','',quantity(block.edits.length,'change')+' · '+label(pair))
-      for(const row of block.edits) changeGroup(edits,e,pair,row,++seen,this)
+      for(const row of block.edits) changeGroup(edits,e,pair,row,numbers.get(row),this)
+      seen+=block.edits.length
     }
     if(e.notes) {
       heading(page,this.plugin.config.notes)
@@ -1091,8 +1136,8 @@ class Journal extends ItemView {
     }
     show(this.mode===-1&&panels.has('original')?'original':'edits')
   }
-  source(parent,e,caption,mode) {
-    const b=button(parent,'',()=>this.openEntry(e,mode),'dbd-source')
+  source(parent,e,caption,mode,row) {
+    const b=button(parent,'',()=>this.openEntry(e,mode,row),'dbd-source')
     el(b,'span','',e.title+' ↗')
     el(b,'small','dbd-muted',caption)
     return b
@@ -1278,7 +1323,7 @@ class Journal extends ItemView {
             const more=()=>{
               for(const {entry,row,number} of hits.slice(cursor,cursor+10)) {
                 const sample=el(results,'article','dbd-sample')
-                this.source(sample,entry,entry.day+' · Group '+number,i)
+                this.source(sample,entry,entry.day+' · Group '+number,i,row)
                 const sides=diff(row.before,row.after,entry.language)
                 for(const [j,parts] of sides.entries()) {
                   if(!parts.length) continue
@@ -1607,6 +1652,7 @@ class Adjustment {
 
 function changeGroup(edits,e,pair,row,number,view) {
   const item=el(edits,'div','dbd-group')
+  if(view.jumpRow===row && pair.join('-')===pairs[view.mode]?.join('-')) item.addClass('dbd-jump')
   const kind=!row.n?'Deletion':!row.m?'Addition':row.n>row.m?'Split':row.m>row.n?'Merge':'Rewrite'
   el(item,'small','dbd-stamp',number+' / '+(row.m>1||row.n>1?kind+' · '+row.m+' ↔ '+row.n:kind))
   diff(row.before,row.after,e.language).forEach((side,j)=>{
