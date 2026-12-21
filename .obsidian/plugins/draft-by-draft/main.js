@@ -37,7 +37,7 @@ function parseEntry(path, meta, body, config = defaults) {
     String(t).trim().replace(/^\[\[|\]\]$/g,'').replace(/^#/,'').trim()).filter(Boolean))]
   const language = String(meta.language || 'en-GB')
   return { review:reviewData(body), path, title: String(meta.title || path.split('/').pop().slice(0,-3)),
-    topics, written, day, language, garden: meta.garden === true,
+    topics, written, day, language,
     words: tokens(plain(sections.original), language).filter(x => x.isWordLike).length, ...sections }
 }
 
@@ -608,7 +608,7 @@ const gardenHtml = (()=>{const module={};
 // scripts, linked assets, private metadata, file names or unpublished versions.
 const escape = s => s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
 module.exports = function gardenHtml(entries) {
-  const cards = entries.filter(e=>e.garden===true && e.published.trim()).map((e,i)=>{
+  const cards = entries.filter(e=>e.published.trim()).map((e,i)=>{
     const paragraphs = e.published.trim().split(/\n\s*\n/).map(p=>'<p>'+escape(p)+'</p>').join('')
     return '<article><div class="stamp">'+e.day+'   /   '+String(i+1).padStart(2,'0')+'</div>'+
       '<h2>'+escape(e.title)+'</h2>'+paragraphs+'</article>'
@@ -767,7 +767,7 @@ class Journal extends ItemView {
       }
       const tools=el(bar,'div','dbd-row dbd-tools')
       iconButton(tools,'refresh-cw','Refresh',()=>this.refresh())
-      iconButton(tools,'eye','Preview selected published entries',()=>this.switchPage('preview'))
+      iconButton(tools,'eye','Preview published entries',()=>this.switchPage('preview'))
       button(tools,'+ New entry',()=>this.plugin.createEntry(),'dbd-write')
       for(const error of this.errors) el(page,'p','dbd-warn',error)
       const title=el(page,'header','dbd-title')
@@ -1613,7 +1613,7 @@ module.exports = class DraftByDraft extends Plugin {
       while(vault.getAbstractFileByPath(path)) path=base+'-'+(++i)+'.md'
       const data=['---','title: "Diary · '+time.replace('T',' ')+'"','aliases: []',
         'description: "English diary · '+day+'"','topics:','  - "[[Writing]]"',
-        'created: '+time,'updated: '+time,'written: '+time,'language: en-GB','garden: false','---','',
+        'created: '+time,'updated: '+time,'written: '+time,'language: en-GB','---','',
         ...[original,suggested,published,notes].map(h=>'## '+h+'\n\n')].join('\n')
       const f=await vault.create(path,data)
       await this.app.workspace.getLeaf('tab').openFile(f)

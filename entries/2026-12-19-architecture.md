@@ -2,14 +2,20 @@
 title: "Why I chose architecture"
 aliases: []
 description: "English diary · Why I chose architecture"
-topics: ["[[Architecture]]", "[[Creative practice]]"]
-created: "2026-12-19T17:20"
-updated: "2026-12-21"
-written: "2026-12-19T17:20"
-language: "en-GB"
-garden: true
+topics:
+  - "[[Architecture]]"
+  - "[[Creative practice]]"
+created: 2026-12-19T21:22
+updated: "2026-12-20T22:29"
+written: 2026-12-19T17:20
+language: en-GB
 published_at: "2026-12-19T17:32+08:00"
+x_post_id: "2134220211100459373"
+x_url: "https://x.com/CTZ2025/status/2134220211100459373"
+x_thread_ids: ["2134220211100459373", "2134220212933451878", "2134220214736912733", "2134220216599187883", "2134220218583163049"]
 ---
+
+# Why I chose architecture
 
 ## Original
 
@@ -51,3 +57,9 @@ That's why I'd rather explore concept art than design real-world architecture. T
 
 - reminded me of why
 - drawing with a pen
+
+## Revision annotations
+
+```draft-by-draft
+{"inferences":[{"pair":"original-suggested","id":"1880947168/-727022480","tags":["Language","Grammar","Structure","Transition"],"reason":"“Secondly” continues the numbered list, and “wanted” places the motivation in the past."},{"pair":"original-suggested","id":"722105692/1886892070","tags":["Language","Grammar","Fluency"],"reason":"The article completes “with a pen”. Parallel participles connect the two drawing aims."},{"pair":"original-suggested","id":"1902780365/-294235543","tags":["Structure","Split","Transition"],"reason":"The conclusion moves to a separate sentence. The pause after “realise that” delays the punchline."},{"pair":"original-published","id":"1880947168/-727022480","tags":["Language","Grammar","Structure","Transition"],"reason":"“Secondly” continues the numbered list, and “wanted” places the motivation in the past."},{"pair":"original-published","id":"722105692/1886892070","tags":["Language","Grammar","Fluency"],"reason":"The article completes “with a pen”. Parallel participles connect the two drawing aims."},{"pair":"original-published","id":"132427484/1931600822","tags":["Structure","Split","Transition"],"reason":"The conclusion moves to a separate sentence. The pause after “realise that” delays the punchline."}]}
+```

@@ -7,7 +7,6 @@ created: "{{date:YYYY-MM-DD}}T{{time:HH:mm}}"
 updated: "{{date:YYYY-MM-DD}}T{{time:HH:mm}}"
 written: "{{date:YYYY-MM-DD}}T{{time:HH:mm}}"
 language: en-GB
-garden: false
 ---
 
 ## Original

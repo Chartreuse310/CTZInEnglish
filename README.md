@@ -35,12 +35,12 @@ Next, open [Why me?](entries/2026-12-20-why-me.md). Read the first sentence of *
 ## Try it in Obsidian
 
 1. Unzip the download. In Obsidian 1.6 or later, choose **Open folder as vault** and select the folder containing this README and the hidden `.obsidian` directory.
-2. You can read every entry in Restricted Mode. For the interactive view, inspect the bundled [Draft by Draft 0.8.7](.obsidian/plugins/draft-by-draft/) code first. If you trust it, enable community plugins and switch on **Draft by Draft** under **Settings → Community plugins**. [Fern & Paper 1.0.2](.obsidian/themes/Fern%20%26%20Paper/) is the included theme.
+2. You can read every entry in Restricted Mode. For the interactive view, inspect the bundled [Draft by Draft 0.8.8](.obsidian/plugins/draft-by-draft/) code first. If you trust it, enable community plugins and switch on **Draft by Draft** under **Settings → Community plugins**. [Fern & Paper 1.0.2](.obsidian/themes/Fern%20%26%20Paper/) is the included theme.
 3. Run **Draft by Draft: Open writing review** from the command palette. In **Garden**, pick a topic and open a card. Expand **Suggested → Published** to see my choices. Use **Adjust** only if a sentence match or label looks wrong.
-4. Explore **Vocabulary** for words in the original drafts and **Writing habits** for daily totals and revision types. These ten entries cover just two days. Automatic matches and labels can be wrong. This copy omits my private review annotations, so the plugin computes them afresh.
+4. Explore **Vocabulary** for words in the original drafts and **Writing habits** for daily totals and revision types. These ten entries cover just two days. Automatic matches and labels can be wrong. The Revision annotations blocks preserve sentence matches and review notes. You can leave them untouched.
 
 ## Start your own journal
 
 Keep a separate, local copy for personal writing. Move the example notes out of `entries/` to start with clean statistics. Run **Draft by Draft: New entry** or copy [the template](templates/diary.md) into `entries/`. Write independently first. Paste the first complete suggestion into **Suggested** and leave **Published** empty until you publish. Add one expression per bullet under **What I learnt**. After your next entry, check **Vocabulary → Phrase reuse**.
 
-**Privacy:** The eye icon previews published text from notes with `garden: true`. This setting only controls the local preview. Anyone with access to a Git repository can read every committed draft, even when `garden: false`. The plugin does not post to X or send drafts to an AI service.
+**Privacy:** The eye icon previews every non-empty **Published** section locally. This repository includes my drafts, learning notes and revision annotations. Anyone with access to a Git repository can read every committed draft. The plugin does not post to X or send drafts to an AI service.

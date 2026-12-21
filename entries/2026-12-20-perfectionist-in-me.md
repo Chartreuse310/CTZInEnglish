@@ -3,13 +3,17 @@ title: "The perfectionist in me will have to wait"
 aliases: []
 description: "English diary · The perfectionist in me will have to wait"
 topics: ["[[PhD]]", "[[Software]]", "[[Self-exploration]]"]
-created: "2026-12-20T09:48"
-updated: "2026-12-21"
-written: "2026-12-20T09:48"
+created: "2026-12-20T11:04"
+updated: "2026-12-20T22:29"
+written: 2026-12-20T09:48
 language: "en-GB"
-garden: true
 published_at: "2026-12-20T10:22+08:00"
+x_post_id: "2134474397394354267"
+x_url: "https://x.com/CTZ2025/status/2134474397394354267"
+x_thread_ids: ["2134474397394354267", "2134474399558558017", "2134474401341125077", "2134474403224453599"]
 ---
+
+# The perfectionist in me will have to wait
 
 ## Original
 
@@ -48,3 +52,9 @@ Okay, enough of that. The perfectionist in me will have to wait. This week, I'm 
 - shift my focus
 - up and running
 - the perfectionist in me
+
+## Revision annotations
+
+```draft-by-draft
+{"inferences":[{"pair":"original-suggested","id":"-1446024943/-2107765947","tags":["Language","Collocation","Vocabulary"],"reason":"“Shift my focus from … to …” makes the change in priorities explicit. “Presentation layer” names the software component."},{"pair":"original-suggested","id":"1877017156/-1327962040","tags":["Language","Grammar"],"reason":"“Work” is uncountable here. “Work to be done” describes the tasks still outstanding."},{"pair":"original-suggested","id":"1607377043/1471933045","tags":["Language","Grammar","Collocation"],"reason":"“Develop a deeper understanding” is idiomatic. “Let” takes the bare infinitive in “letting AI do”."},{"pair":"original-suggested","id":"999449696/552222732","tags":["Language","Fluency","Grammar"],"reason":"“A few more years” expresses extra time naturally, and “get everything just right” avoids the number mismatch in “those work”."},{"pair":"original-published","id":"-1446024943/-2107765947","tags":["Language","Collocation","Vocabulary"],"reason":"“Shift my focus from … to …” makes the change in priorities explicit. “Presentation layer” names the software component."},{"pair":"original-published","id":"1877017156/-1327962040","tags":["Language","Grammar"],"reason":"“Work” is uncountable here. “Work to be done” describes the tasks still outstanding."}]}
+```

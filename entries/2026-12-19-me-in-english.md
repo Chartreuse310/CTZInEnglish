@@ -2,14 +2,20 @@
 title: "An English version of me"
 aliases: []
 description: "English diary · An English version of me"
-topics: ["[[Writing]]", "[[Design]]"]
-created: "2026-12-19T09:51"
-updated: "2026-12-21"
-written: "2026-12-19T09:51"
-language: "en-GB"
-garden: true
+topics:
+  - "[[Writing]]"
+  - "[[Design]]"
+created: 2026-12-19T21:22
+updated: 2026-12-20T12:24
+written: 2026-12-19T09:51
+language: en-GB
 published_at: "2026-12-19T10:12+08:00"
+x_post_id: "2134109463858790607"
+x_url: "https://x.com/CTZ2025/status/2134109463858790607"
+x_thread_ids: ["2134109463858790607"]
 ---
+
+# An English version of me
 
 ## Original
 

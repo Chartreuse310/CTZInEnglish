@@ -17,14 +17,9 @@
 exports/
 private/
 .env*
-entries/*.md
-!entries/2026-12-19-architecture.md
-!entries/2026-12-19-beginnings.md
-!entries/2026-12-19-edge-cases.md
-!entries/2026-12-19-me-in-english.md
-!entries/2026-12-19-playlist.md
-!entries/2026-12-19-staring-at-the-sun.md
-!entries/2026-12-19-trying-taunotes.md
-!entries/2026-12-19-waterful.md
-!entries/2026-12-20-perfectionist-in-me.md
-!entries/2026-12-20-why-me.md
+.ctz/
+assets/
+expressions/
+.obsidian/themes/Fern & Paper/*
+!.obsidian/themes/Fern & Paper/theme.css
+!.obsidian/themes/Fern & Paper/manifest.json

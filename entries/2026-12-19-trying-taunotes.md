@@ -3,13 +3,17 @@ title: "Giving up on taunotes again"
 aliases: []
 description: "English diary · Giving up on taunotes again"
 topics: ["[[PKM]]", "[[Self-exploration]]", "[[Software]]"]
-created: "2026-12-19T21:53"
-updated: "2026-12-21"
-written: "2026-12-19T21:53"
+created: "2026-12-20T11:04"
+updated: "2026-12-20T22:29"
+written: 2026-12-19T21:53
 language: "en-GB"
-garden: true
 published_at: "2026-12-19T22:21+08:00"
+x_post_id: "2134292997382734114"
+x_url: "https://x.com/CTZ2025/status/2134292997382734114"
+x_thread_ids: ["2134292997382734114", "2134292999270211614", "2134293001140895813", "2134293003103773104"]
 ---
+
+# Giving up on taunotes again
 
 ## Original
 
@@ -52,3 +56,9 @@ I think I've developed a fear of vibe-coded products after being disappointed on
 - out of the box
 - the very thought of
 - one too many times
+
+## Revision annotations
+
+```draft-by-draft
+{"inferences":[{"pair":"original-suggested","id":"-420843603/127811073","tags":["Language","Grammar","Fluency"],"reason":"“An open-source editor” supplies the article and hyphenated modifier. “Most importantly” shortens the introduction."},{"pair":"original-suggested","id":"-1314285434/-1948829278","tags":["Structure","Split"],"reason":"Adding features and giving up on the editor appear in separate sentences in the revised text."},{"pair":"original-suggested","id":"-2121023726/-1697125534","tags":["Language","Vocabulary","Fluency"],"reason":"“Daunting” describes the difficulty of starting, and “the very thought” shifts the focus to anticipation."},{"pair":"original-suggested","id":"-92619417/1277507861","tags":["Language","Collocation","Fluency"],"reason":"“Developed a fear of” suggests a gradual reaction. “One too many times” conveys repeated disappointment."},{"pair":"original-published","id":"1256854128/1502993308","tags":["Structure","Split"],"reason":"Adding features and giving up on the editor appear in separate sentences in the revised text."},{"pair":"original-published","id":"-1528502144/-1698766706","tags":["Language","Vocabulary"],"reason":"“Exhausting” specifies the sense of effort involved in trying a new editor."},{"pair":"original-published","id":"-196005963/-757969871","tags":["Language","Collocation","Fluency"],"reason":"“Developed a fear of” suggests a gradual reaction. “One too many times” conveys repeated disappointment."}]}
+```
