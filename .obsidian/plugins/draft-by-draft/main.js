@@ -1,5 +1,5 @@
 const {Plugin, setIcon, ItemView, Notice, PluginSettingTab, Setting, parseYaml, getFrontMatterInfo, normalizePath} = require('obsidian')
-const {sharedPair,cloudWords, breakdown, labelsFor, matchWith, matchTargets, compare, taxonomy, sentences, regroup, saveReview, defaults, pairs, displayVersion, revisionPlan, parseEntry, stats, diff, plain, reading, habits, vocabulary} = (()=>{const module={};
+const {linkedEdit,cloudWords, breakdown, labelsFor, matchWith, matchTargets, compare, taxonomy, sentences, regroup, saveReview, defaults, pairs, displayVersion, revisionPlan, parseEntry, stats, diff, plain, reading, habits, vocabulary} = (()=>{const module={};
 const defaults = {
   folder: 'entries',
   original: 'Original', suggested: 'Suggested', published: 'Published', notes: 'What I learnt'
@@ -302,6 +302,74 @@ function spans(rows,fn) {
     return fn(row,key)
   })
 }
+// Locate each group boundary by original and target sentence offsets.
+function boundaries(rows) {
+  const out=new Map([['0/0',0]])
+  let i=0,j=0
+  rows.forEach(({m,n},k)=>out.set((i+=m)+'/'+(j+=n),k+1))
+  return out
+}
+const shapeOf=rows=>JSON.stringify(rows.map(r=>[r.m,r.n]))
+function companion(e,pair) {
+  if(pair[0]!=='original'||!e.suggested||!e.published) return null
+  return pair[1]==='suggested'?pairs[2]:pairs[0]
+}
+
+// Transfer only edited spans with a continuous one-to-one bridge. Text and
+// annotations always come from the receiving comparison.
+function project(e,from,prior,edits,target) {
+  const to=companion(e,from)
+  if(!to || shapeOf(prior)===shapeOf(edits)) return target
+  const bridge=compare(e,pairs[1])
+  if(e.stale?.has('suggested-published')) return target
+  const map=[]
+  let left=0,right=0
+  for(const row of bridge){
+    const [m,n]=from[1]==='suggested'?[row.m,row.n]:[row.n,row.m]
+    if(m===1 && n===1) map[left]=right
+    left+=m;right+=n
+  }
+  const old=boundaries(prior),dest=boundaries(target),updates=[]
+  let start=0,prev=0,i=0,j=0
+  for(const [key,end] of boundaries(edits)){
+    if(!end||!old.has(key)) continue
+    const [x,y]=key.split('/').map(Number),stop=old.get(key)
+    const next=edits.slice(start,end),before=prior.slice(prev,stop)
+    const a=dest.get(i+'/'+map[j]),b=dest.get(x+'/'+(map[y-1]+1))
+    if(y>j && a!=null && b>a && shapeOf(next)!==shapeOf(before)){
+      let contiguous=true
+      for(let k=j;k<y;k++) if(map[k]!==map[j]+k-j) contiguous=false
+      const block=target.slice(a,b)
+      if(contiguous && shapeOf(block)===shapeOf(before) && !block.some(r=>r.tags!==undefined))
+        updates.push([a,b-a,next.map(({m,n})=>({m,n}))])
+    }
+    start=end;prev=stop;i=x;j=y
+  }
+  if(!updates.length) return target
+  const result=target.slice()
+  for(const [at,count,rows] of updates.reverse()) result.splice(at,count,...rows)
+  return rebuild(sentences(e,to),result)
+}
+
+function localMatches(e,pair,rows) {
+  const other=companion(e,pair)
+  if(!other) return rows
+  const saved=e.review?.data[other.join('-')]
+  if(!saved) return rows
+  const lines=sentences(e,other)
+  if(saved.signature!==signature(lines)) return rows
+  let edits
+  try {edits=rebuild(lines,saved.groups)} catch {return rows}
+  return project(e,other,align(e.original,e[other[1]],e.language),edits,rows)
+}
+function linkedEdit(e,pair,rows) {
+  const peer=companion(e,pair)
+  if(!peer || shapeOf(compare(e,pair))===shapeOf(rows)) return null
+  if(sharedPair(e,pair)) return peer
+  const target=compare(e,peer)
+  if(e.stale?.has(pair.join('-')) || e.stale?.has(peer.join('-'))) return null
+  return project(e,pair,compare(e,pair),rows,target)===target?null:peer
+}
 function saveReview(body,e,pair,rows,config=defaults) {
   const current=parseEntry(e.path,{written:e.written,language:e.language},body,config)
   const key=pair.join('-'), {data,at,error}=current?.review??reviewData(body)
@@ -320,6 +388,18 @@ function saveReview(body,e,pair,rows,config=defaults) {
     if(data[sibling]){
       const tags=new Map(spans(data[sibling].groups,(r,id)=>[id,r.tags]))
       data[sibling].groups=spans(rows,({m,n},id)=>({m,n,tags:tags.get(id)}))
+    }
+  }
+  const peer=companion(e,pair)
+  if(peer && !other && shapeOf(rows)!==shapeOf(compare(e,pair))){
+    const sibling=peer.join('-')
+    if(current[peer[1]]!==e[peer[1]] || [sibling,'suggested-published'].some(k=>
+       JSON.stringify(data[k])!==JSON.stringify(e.review?.data[k])))
+      throw Error('The linked comparison changed. Refresh before saving.')
+    const target=compare(e,peer)
+    if(data[sibling] && !e.stale?.has(sibling) && !e.stale?.has(key)){
+      const linked=project(e,pair,compare(e,pair),rows,target)
+      if(linked!==target) data[sibling].groups=linked.map(({m,n,tags})=>({m,n,tags}))
     }
   }
   data[key]={signature:signature(lines),groups:rows.map(({m,n,tags})=>({m,n,tags}))}
@@ -480,7 +560,9 @@ function resolveRows(e,a,b,k) {
   if(saved) {
     const lines=sentences(e,[a,b])
     if(saved.signature===signature(lines)) {
-      try {return rebuild(lines,saved.groups)} catch {}
+      let rows
+      try {rows=rebuild(lines,saved.groups)} catch {}
+      if(rows) return localMatches(e,[a,b],rows)
     }
     ;(e.stale??=new Set()).add(k)
   }
@@ -489,7 +571,8 @@ function resolveRows(e,a,b,k) {
     const source=other && e.review?.data[other.join('-')]
     if(source) return rebuild(sentences(e,[a,b]),source.groups.map(({m,n})=>({m,n})))
   }
-  return align(e[a],e[b],e.language)
+  const auto=align(e[a],e[b],e.language)
+  return saved?auto:localMatches(e,[a,b],auto)
 }
 
 // Keep sentence indices identical to those used by align(). Attach a deletion
@@ -646,7 +729,7 @@ function vocabulary(entries) {
   return {total,daily,words:[...index.values()].sort((a,b)=>b.count-a.count||a.word.localeCompare(b.word)),
     phrases:[...phrases.values()]}
 }
-module.exports={sharedPair,cloudWords,matchTargets,importInferences,importFeedback,labelsFor,breakdown,matchWith,matchOptions,taxonomy,guess,regroup,sentences,saveReview,defaults,pairs,displayVersion,revisionPlan,parseEntry,align,diff,stats,compare,plain,reading,habits,vocabulary}
+module.exports={linkedEdit,sharedPair,cloudWords,matchTargets,importInferences,importFeedback,labelsFor,breakdown,matchWith,matchOptions,taxonomy,guess,regroup,sentences,saveReview,defaults,pairs,displayVersion,revisionPlan,parseEntry,align,diff,stats,compare,plain,reading,habits,vocabulary}
 
 return module.exports})()
 const gardenHtml = (()=>{const module={};
@@ -1406,9 +1489,8 @@ class Adjustment {
     if(dirty) {
       const stale=this.entry.stale?.has(this.pair.join('-'))
       if(stale) el(root,'p','dbd-muted','Saving replaces the previous labels and matches for this comparison.')
-      const linked=sharedPair(this.entry,this.pair)
-      if(linked && JSON.stringify(this.rows.map(r=>[r.m,r.n]))!==JSON.stringify(this.initial.map(r=>[r.m,r.n])))
-        el(root,'p','dbd-muted','Sentence matches also apply to '+label(linked)+'. Labels stay separate.')
+      const linked=linkedEdit(this.entry,this.pair,this.rows)
+      if(linked) el(root,'p','dbd-muted','Matching passages also update in '+label(linked)+'. Labels stay separate.')
       const foot=el(root,'div','dbd-badges dbd-actions')
       button(foot,'Undo',()=>{
         const [rows,index]=this.history.pop()
