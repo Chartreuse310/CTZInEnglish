@@ -751,7 +751,72 @@ function vocabulary(entries) {
   return {total,daily,words:[...index.values()].sort((a,b)=>b.count-a.count||a.word.localeCompare(b.word)),
     phrases:[...phrases.values()]}
 }
-module.exports={revisionParagraph,linkedEdit,sharedPair,cloudWords,matchTargets,importInferences,importFeedback,labelsFor,breakdown,matchWith,matchOptions,taxonomy,guess,regroup,sentences,saveReview,defaults,pairs,displayVersion,revisionPlan,parseEntry,align,diff,stats,compare,plain,reading,habits,vocabulary}
+// A sync agent supplies meaning. The plugin checks sentence coverage and
+// order, and never edits a saved comparison or moves existing evidence.
+function prepareMatches({path,meta,body,config={}}) {
+  const settings={...defaults,...config}
+  const parse=text=>parseEntry(path,meta,text,settings)
+  const entry=parse(body)
+  if(!entry||entry.review.error) throw Error('Check the entry and review block.')
+  const candidates=[], snapshots=new Map()
+  for(const pair of pairs) {
+    if(!pair.every(k=>entry[k])) continue
+    const key=pair.join('-'), rows=compare(entry,pair)
+    const locked=!!entry.review.data[key] || entry.stale?.has(key)
+    const lines=sentences(entry,pair)
+    snapshots.set(key,{pair,rows,lines,locked})
+    let i=0,j=0
+    const groups=rows.map(({m,n,before,after,changed},index)=>{
+      const group={group:index+1,m,n,before,after,
+        check:changed && (!m||!n||m!==n||/[\u3400-\u9fff]/u.test(before+after)),
+        left:lines[0].slice(i,i+m),right:lines[1].slice(j,j+n)}
+      i+=m;j+=n
+      return group
+    })
+    if(groups.some(g=>g.check)) candidates.push({pair:key,locked,groups})
+  }
+  function apply(plans) {
+    const data={...entry.review.data}
+    let added=0
+    const used=new Set()
+    for(const {pair:key,groups} of plans) {
+      if(!snapshots.has(key)||used.has(key)) throw Error('Unknown or duplicate comparison')
+      used.add(key)
+      const {lines,rows,locked}=snapshots.get(key)
+      let i=0,j=0
+      const next=groups.map(({left,right})=>{
+        if(!Array.isArray(left)||!Array.isArray(right)||!(left.length+right.length)||
+          left.some((s,k)=>s!==lines[0][i+k])||right.some((s,k)=>s!==lines[1][j+k]))
+          throw Error('Sentence mismatch or reordering')
+        i+=left.length;j+=right.length
+        return {m:left.length,n:right.length}
+      })
+      rebuild(lines,next)
+      if(shapeOf(rows)===shapeOf(next)) continue
+      if(locked) throw Error('Preserve saved matches')
+      data[key]={signature:signature(lines),groups:next}
+      added++
+    }
+    if(!added) return {body,added}
+    const result=writeReview(body,{...entry.review,data})
+    const check=parse(result)
+    for(const k of ['original','suggested','published','notes'])
+      if(check[k]!==entry[k]) throw Error('Unexpected text change')
+    for(const [key,{pair,rows,locked}] of snapshots) {
+      const now=compare(check,pair)
+      if((locked&&shapeOf(now)!==shapeOf(rows)) ||
+         (used.has(key)&&data[key]&&shapeOf(now)!==shapeOf(data[key].groups)))
+        throw Error('Conflicting linked matches')
+      const keep=new Set(spans(now,(_,id)=>id))
+      if(spans(rows,(r,id)=>(r.tags||r.feedback||r.inference)&&!keep.has(id)).some(Boolean))
+        throw Error('Preserve annotated groups')
+    }
+    return {body:result,added}
+  }
+  return {candidates,apply}
+}
+
+module.exports={prepareMatches,revisionParagraph,linkedEdit,sharedPair,cloudWords,matchTargets,importInferences,importFeedback,labelsFor,breakdown,matchWith,matchOptions,taxonomy,guess,regroup,sentences,saveReview,defaults,pairs,displayVersion,revisionPlan,parseEntry,align,diff,stats,compare,plain,reading,habits,vocabulary}
 
 return module.exports})()
 const gardenHtml = (()=>{const module={};
