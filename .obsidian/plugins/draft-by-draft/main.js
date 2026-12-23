@@ -213,6 +213,85 @@ function signature(lines) {
   }
   return [h,k].join('/')
 }
+// Keep sentence fingerprints, never a second copy of the drafts.
+const sentenceNormal=s=>s.toLowerCase().replace(/[\s\p{P}]+/gu,' ')
+  .trim()
+function mark(s) {
+  const text=sentenceNormal(s)
+  return [signature(text),text.length,[...text].reduce((n,c)=>n+c.codePointAt(0),0)]
+}
+function fingerprints(lines,groups) {
+  const ids=rebuild(lines,groups).map(changeKey)
+  return {signature:signature(lines),marks:lines.map(side=>side.map(mark)),
+    keys:ids.map(id=>ids.indexOf(id)===ids.lastIndexOf(id)?id:null)}
+}
+// Verify a single letter edit by reconstructing candidates from the character
+// sum and checking the old fingerprint. Limit work on long or unrelated edits.
+function minor(old,s) {
+  const [id,len,sum]=old, t=sentenceNormal(s), [key,n,total]=mark(s)
+  if(id===key) return true
+  if(Math.abs(n-len)>1||n>400||n<4) return false
+  const delta=sum-total
+  for(let i=0;i<=n;i++){
+    const a=t.slice(0,i), b=t.slice(i+1)
+    if(n>len){
+      if(t.charCodeAt(i)===-delta && signature(a+b)===id) return true
+    }else if(n===len && !delta){
+      if(signature(a+t.slice(i,i+2).split('').reverse().join('')+t.slice(i+2))===id) return true
+    }else{
+      const c=String.fromCharCode(delta+(n<len?0:t.charCodeAt(i)))
+      if(/[a-z]/.test(c)&&signature(a+c+(n<len?t.slice(i):b))===id) return true
+    }
+  }
+  return false
+}
+function locations(old,lines) {
+  const keys=lines.map(s=>mark(s)[0])
+  const result=[]
+  let start=0,end=old.length-1,last=keys.length-1
+  while(start<=end && old[start][0]===keys[start]) {result[start]=start;start++}
+  while(end>=start && last>=start && old[end][0]===keys[last]) result[end--]=last--
+  const ids=old.map(m=>m[0])
+  for(let i=start;i<=end;i++){
+    const key=ids[i], j=keys.indexOf(key)
+    if(j>=start&&j<=last&&keys.lastIndexOf(key)===j&&ids.lastIndexOf(key)===ids.indexOf(key)) result[i]=j
+    else if(j<0 && end===last && minor(old[i],lines[i])) result[i]=i
+  }
+  return result
+}
+function recover(saved,lines,lang) {
+  const old=saved.marks
+  rebuild(old,saved.groups)
+  const maps=old.map((side,i)=>locations(side,lines[i]))
+  const rows=[]
+  let x=0,y=0,i=0,j=0
+  function gap(a,b){
+    if(x===a&&y===b) return
+    const left=lines[0].slice(x,a),right=lines[1].slice(y,b)
+    const block=align(left.join('\n\n'),right.join('\n\n'),lang)
+    const uncertain=left.length&&right.length&&block.some(r=>!r.m||!r.n)
+    for(const r of block) rows.push(uncertain&&(!r.m||!r.n)?{...r,checkMatch:true}:r)
+  }
+  for(const [index,g] of saved.groups.entries()){
+    const {m,n}=g
+    const a=m?maps[0][i]:x,b=n?maps[1][j]:y
+    const intact=(map,k,count,pos)=>Array.from({length:count},(_,h)=>map[k+h]===pos+h).every(Boolean)
+    const keep=a>=x&&b>=y&&intact(maps[0],i,m,a)&&intact(maps[1],j,n,b)
+    i+=m;j+=n
+    if(!keep) continue
+    gap(a,b)
+    rows.push({...g,prior:saved.keys?.[index]})
+    x=a+m;y=b+n
+  }
+  gap(lines[0].length,lines[1].length)
+  const result=rebuild(lines,rows)
+  rows.forEach((r,k)=>{
+    if(r.checkMatch) result[k].checkMatch=true
+    if(r.prior && result[k].changed && changeKey(result[k])!==r.prior)
+      result[k].prior=r.prior
+  })
+  return result
+}
 function rebuild(lines,groups) {
   let i=0,j=0
   const rows=groups.map(({m,n,tags})=>{
@@ -402,7 +481,18 @@ function saveReview(body,e,pair,rows,config=defaults) {
       if(linked!==target) data[sibling].groups=linked.map(({m,n,tags})=>({m,n,tags}))
     }
   }
-  data[key]={signature:signature(lines),groups:rows.map(({m,n,tags})=>({m,n,tags}))}
+  if(peer){
+    const sibling=peer.join('-'), saved=data[sibling]
+    if((other || shapeOf(rows)!==shapeOf(compare(e,pair))) && saved && JSON.stringify(saved.groups)!==JSON.stringify(e.review.data[sibling]?.groups))
+      Object.assign(saved,fingerprints(sentences(e,peer),saved.groups))
+  }
+  const kept=feedbackIndex(rebuild(lines,rows))
+  for(const r of compare(e,pair)) {
+    if(!r.prior || !r.inference || !kept.get(changeKey(r))) continue
+    const item=data.inferences?.find(f=>f.pair===key&&f.id===r.prior)
+    if(item && !data.inferences.some(f=>f.pair===key&&f.id===changeKey(r))) item.id=changeKey(r)
+  }
+  data[key]={...fingerprints(lines,rows),groups:rows.map(({m,n,tags})=>({m,n,tags}))}
   return writeReview(body,{data,at})
 }
 function writeReview(body,{data,at}) {
@@ -548,6 +638,10 @@ function compare(e,[a,b]) {
   const inferences=e.review?.data.inferences
   if(Array.isArray(inferences)&&!e.stale?.has(k)) {
     const index=feedbackIndex(rows)
+    // Only a verified minor edit may reuse an inference. Chat quotations
+    // still require the exact original wording.
+    for(const row of rows) if(row.prior && !index.has(row.prior) && index.get(changeKey(row))===row)
+      index.set(row.prior,row)
     for(const item of inferences) {
       const row=index.get(item?.id)
       if(row && item.pair===k && validExplanation(item)) row.inference=item
@@ -563,6 +657,9 @@ function resolveRows(e,a,b,k) {
       let rows
       try {rows=rebuild(lines,saved.groups)} catch {}
       if(rows) return localMatches(e,[a,b],rows)
+    }
+    if(saved.marks) {
+      try {return recover(saved,lines,e.language)} catch { /* invalid snapshot */ }
     }
     ;(e.stale??=new Set()).add(k)
   }
@@ -794,7 +891,7 @@ function prepareMatches({path,meta,body,config={}}) {
       rebuild(lines,next)
       if(shapeOf(rows)===shapeOf(next)) continue
       if(locked) throw Error('Preserve saved matches')
-      data[key]={signature:signature(lines),groups:next}
+      data[key]={...fingerprints(lines,next),groups:next}
       added++
     }
     if(!added) return {body,added}
@@ -1496,7 +1593,7 @@ class Journal extends ItemView {
   }
 }
 function reviewWarning(parent,e,pair) {
-  const warning=e.review.error||(e.stale?.has(pair.join('-'))&&'Text changed · Using automatic labels')
+  const warning=e.review.error||(e.stale?.has(pair.join('-'))&&'Older matches could not be restored. Use Adjust to review them.')
   if(warning) el(parent,'small','dbd-warn',warning)
 }
 
@@ -1508,6 +1605,7 @@ function feedbackNote(parent,row) {
   el(detail,'div','',explanation.reason)
 }
 function reviewBar(item,view,e,pair,row) {
+  if(row.checkMatch) el(item,'small','dbd-muted','Check this match with Adjust.')
   feedbackNote(item,row)
   const bar=el(item,'div','dbd-badges')
   for(const name of labelsFor(row)) {
